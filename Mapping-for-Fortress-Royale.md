@@ -49,7 +49,7 @@ Keep in mind that you will have to recompile your map if you want to edit the cr
 
 ### 2. Using the in-game crate editor
 Fortress Royale offers an in-game editor that allows you to place, move and remove crates in the map.
-To use the editor, use the ``sm_editor`` command while the plugin is loaded. You will need admin access to use the command.
+To use the editor, use the `sm_editor` command while the plugin is loaded. You will need admin access to use the command.
 
 **Pros**
 - Easy-to-use crate editor
@@ -59,7 +59,61 @@ To use the editor, use the ``sm_editor`` command while the plugin is loaded. You
 - No precise crate placement
 - Requires the gamemode to be set up on a server
 
-## Placing Vehicles
-At the moment, vehicles are an experimental and unstable feature of the gamemode. There are no instructions on how to place them as they are likely to receive a major update in the future.
+## Placing Driveable Vehicles
+The vehicles in Fortress Royale are based on `prop_vehicle_driveable`.
+In order to place this entity through the Team Fortress 2 Hammer Editor, you will need to modify your `tf.fgd`, located in the `bin` directory of your installation.
 
-If you *really* want to make use of vehicles and are aware of the consequences, you are free to decompile existing maps or check [the configurations of maps with vehicles](https://github.com/Mikusch/fortress-royale/tree/master/addons/sourcemod/configs/royale/maps) to learn how to place them.
+```
+@BaseClass base(Targetname, Origin, Global, prop_static_base) = BaseVehicle
+[
+	vehiclescript(string) : "Vehicle Script File" : "scripts/vehicles/jeep_test.txt"
+	actionScale(float) : "Scale of action input / framerate" : "1"
+
+	// Inputs
+	input Action(float) : "Set the speed of the action animation"
+
+	input TurnOn(void) : "Turn on: Start engine & enable throttle"
+	input TurnOff(void) : "Turn off: Stop engine, disable throttle, engage brakes."
+
+	input Lock(void) : "Prevent the player from entering or exiting the vehicle."
+	input Unlock(void) : "Re-allow the player to enter or exit the vehicle."
+]
+
+
+@BaseClass base(BaseVehicle) = BaseDriveableVehicle
+[
+	VehicleLocked(choices) : "Start locked" : 0 =
+	[
+		0 : "No"
+		1 : "Yes"
+	]	
+
+	// Outputs
+	output PlayerOn(void) : "Player entered the vehicle"
+	output PlayerOff(void) : "Player exited the vehicle"
+	
+	output PressedAttack(void) : "Player Pressed attack key"
+	output PressedAttack2(void) : "Player Pressed attack2 key"
+
+	output AttackAxis(string) : "State of attack button [0,1]"
+	output Attack2Axis(string) : "State of attack2 button [0,1]"
+	
+	// Inputs
+	input HandBrakeOn(void) : "Turns the handbrake on"
+	input HandBrakeOff(void): "Releases the handbrake"
+	input Steer(float) : "Steer the vehicle +/-1"
+	input Throttle(float) : "Throttle +/-1"
+
+	spawnflags(flags) =
+	[
+		1 : "Always Think (Run physics every frame)" : 1
+	]
+]
+
+@PointClass base(BaseDriveableVehicle) studioprop() = prop_vehicle_driveable :
+	"Generic driveable studiomodel vehicle."
+[
+]
+```
+
+In order to have Fortress Royale hook your vehicle, simply place a `prop_vehicle_driveable` and give it a model that matches an existing model in the configuration. The gamemode will automatically infer the vehicle you want, no special targetname required!
